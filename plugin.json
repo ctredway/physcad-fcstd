@@ -1,0 +1,14 @@
+{
+  "id": "com.tredway.fcstd",
+  "name": "FreeCAD Import",
+  "version": "0.1.0",
+  "author": "Clint Tredway",
+  "description": "Import FreeCAD .FCStd files: every visible solid comes in as a body, placed as in FreeCAD, in components that follow the document's App::Part containers, App::Link placements and links to other .FCStd files.",
+  "apiVersion": 1,
+  "main": "main.js",
+  "icon": "icon.svg",
+  "license": "MIT",
+  "homepage": "https://github.com/ctredway/physcad-fcstd",
+  "permissions": ["model.read", "model.write", "ui", "files"],
+  "devIgnore": ["src/**", "tools/**", "test/**", "dist/**", "*.md", ".git/**", ".gitignore"]
+}
