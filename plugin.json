@@ -10,5 +10,5 @@
   "license": "MIT",
   "homepage": "https://github.com/ctredway/physcad-fcstd",
   "permissions": ["model.read", "model.write", "ui", "files"],
-  "devIgnore": ["src/**", "tools/**", "test/**", "dist/**", "*.md", ".git/**", ".gitignore"]
+  "devIgnore": ["src/**", "tools/**", "test/**", "dist/**", "docs/**", "*.md", ".git/**", ".gitignore"]
 }
