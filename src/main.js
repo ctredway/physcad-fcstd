@@ -21,21 +21,25 @@ function fcBaseName(p) { return String(p).split(/[\\/]/).pop(); }
  * Import a FreeCAD document's visible solids. bytes, name: the .FCStd. Returns { file, imported: [{ label,
  * path, component }], notes }.
  */
-async function fcImport(bytes, name, ctx, inFolder) {
-  // linked .FCStd files: from the folder the file came from, else one the person picks (once)
-  let folder = inFolder || null, asked = !!inFolder;
+async function fcImport(bytes, name, ctx, folder) {
+  // a linked .FCStd: from the folder the file came from when there is one, else the person opens it
+  // (each linked file once per import: fcConvert keeps the documents it has opened)
   const loadDoc = async (file) => {
-    if (!folder && !asked) {
-      asked = true;
-      await physcad.ui.toast(physcad.tx("{0} links to {1}: pick the folder it is in", name, fcBaseName(file)), "info");
-      folder = await physcad.files.pickFolder();
+    const want = fcBaseName(file);
+    if (folder) {
+      try { return await fcReadIn(folder, file); } catch (e) { /* not there: ask */ }
     }
-    if (!folder) throw new Error(physcad.tx("no folder picked"));
-    return fcReadIn(folder, file);
+    await physcad.ui.toast(physcad.tx("{0} links to {1}: open it so its parts come in too (Cancel leaves them out)", name, want), "info");
+    const f = await physcad.files.open({ title: physcad.tx("Open {0} (linked from {1})", want, name), extensions: ["FCStd"], as: "bytes" });
+    if (!f) throw new Error(physcad.tx("not opened"));
+    if (f.name.toLowerCase() !== want.toLowerCase()) notesOut.push(physcad.tx("{0} was opened in place of {1}", f.name, want));
+    return f.bytes;
   };
+  const notesOut = [];
 
   if (ctx) await ctx.progress(null, physcad.tx("Reading {0}", name));
   const { parts, notes } = await fcConvert(bytes, name, loadDoc);
+  notes.push(...notesOut);
   if (!parts.length) return { file: name, imported: [], notes };
 
   const doc = await physcad.model.document();
@@ -72,7 +76,7 @@ async function fcImport(bytes, name, ctx, inFolder) {
 physcad.commands.register({
   id: "importFcstd",
   title: "Import FreeCAD file",
-  description: "Pick a FreeCAD .FCStd file and import its visible solids as bodies, each in a component named after it, inside components for the file and its App::Part containers, placed as in FreeCAD (App::Link placements included; links to other .FCStd files ask for their folder). file: a .FCStd's name to read from folder (a folder picked for this plugin before; without folder, the person picks it), which then serves its links too. data (base64) and name: that file. Returns (with folder when one was used) what was imported and notes on what was left out.",
+  description: "Pick a FreeCAD .FCStd file and import its visible solids as bodies, each in a component named after it, inside components for the file and its App::Part containers, placed as in FreeCAD (App::Link placements included; links to other .FCStd files: the person opens each one). file: a .FCStd's name to read from folder (a folder picked for this plugin before; without folder, the person picks it), where its links are looked for first. data (base64) and name: that file. Returns (with folder when one was used) what was imported and notes on what was left out.",
   params: { type: "object", properties: { file: { type: "string" }, folder: { type: "string" }, data: { type: "string" }, name: { type: "string" } }, additionalProperties: false },
   async run(args, ctx) {
     args = args || {};

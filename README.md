@@ -5,7 +5,7 @@ A [PhysCAD](https://physcad.io) plugin that opens FreeCAD `.FCStd` files. Every 
 - a component for the file, then one for each `App::Part` (and Assembly) container and each group folder
 - each solid in a component named after it (a link is named after the link)
 - `App::Link` placements, scale and "Link Transform", links to whole containers, nested links
-- links into other `.FCStd` files: the plugin asks once for the folder they are in
+- links into other `.FCStd` files: the plugin asks you to open each linked file (Cancel leaves its parts out)
 
 It reads the shapes FreeCAD saved in the file and turns each into STEP in the plugin itself (plain JavaScript, no FreeCAD needed), then PhysCAD's own STEP import brings it in.
 
