@@ -42,7 +42,7 @@ node test/test.js        tests (needs FreeCAD 1.x for freecadcmd)
 node tools/package.js    dist/fcstd-import-<version>.physcadplugin
 ```
 
-`test/test.js` converts the fixtures in `test/fixtures` (made by `test/make_fixtures.py` in freecadcmd) and checks every STEP file in FreeCAD: volume, area, exact bounding box and validity against FreeCAD's own numbers. Pass more `.FCStd` files on the command line (or in `FCSTD_TEST_FILES`, separated by `;`) to check them against the shapes saved in them, compared by fine mesh.
+`test/test.js` converts the fixtures in `test/fixtures` (made by `test/make_fixtures.py` in freecadcmd) and checks every STEP file in FreeCAD: volume, area, exact bounding box and validity against FreeCAD's own numbers. Pass more `.FCStd` files on the command line (or in `FCSTD_TEST_FILES`, separated by `;`) to check them against the shapes saved in them, compared by fine mesh. A source whose edges miss their faces by more than 0.001 mm (FreeCAD can save such shapes, and then its own volumes disagree) is checked by area and bounding box instead, with a note.
 
 In PhysCAD, load the folder with Preferences > Plugins > Developer: load from folder.
 

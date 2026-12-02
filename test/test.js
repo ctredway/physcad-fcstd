@@ -78,7 +78,10 @@ const ok = (cond, msg) => { if (cond) passes++; else { fails++; console.log("FAI
   const res = cp.spawnSync(FREECAD, [path.join(__dirname, "check.py")], { encoding: "utf8", maxBuffer: 1 << 28 });
   const line = (res.stdout || "").split(/\r?\n/).find((l) => l.startsWith("RESULTS"));
   if (!line) { console.log(res.stdout, res.stderr); ok(false, "FreeCAD check didn't run"); }
-  else for (const r of JSON.parse(line.slice(7))) ok(r.bad.length === 0, r.file + ": " + r.key + ": " + r.bad.join("; "));
+  else for (const r of JSON.parse(line.slice(7))) {
+    if (r.note) console.log("  note " + r.file + ": " + r.key + ": " + r.note);
+    ok(r.bad.length === 0, r.file + ": " + r.key + ": " + r.bad.join("; "));
+  }
   console.log((fails ? "FAILED " + fails : "ALL OK") + " (" + passes + " passed)");
   process.exit(fails ? 1 : 0);
 })().catch((e) => { console.log("FAIL " + e.stack); process.exit(1); });
